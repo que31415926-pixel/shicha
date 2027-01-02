@@ -13,7 +13,7 @@ for(const list of all('.listing')){
   all('[data-move]',list).forEach(b=>b.disabled=Number(b.dataset.move)>0?page+1>=pages:page===0)
  }
  q.value=new URLSearchParams(location.search).get('q')||''
- for(const f of [q,...filters])f.oninput=()=>{page=0;draw()}
+ if(location.search.includes('recent=1')&&filters.length===3)filters[2].value='近24h入库';for(const f of [q,...filters])f.oninput=()=>{page=0;draw()}
  all('[data-move]',list).forEach(b=>b.onclick=()=>{page+=Number(b.dataset.move);draw();list.scrollIntoView({block:'start'})})
  function openRow(){const el=document.getElementById(location.hash.slice(1));if(rows.includes(el)){q.value='';filters.forEach(f=>f.value='');page=Math.floor(rows.indexOf(el)/size);el.open=true;draw();requestAnimationFrame(()=>el.scrollIntoView({block:'center'}))}else draw()}
  openRow();window.addEventListener('hashchange',openRow)
@@ -54,12 +54,15 @@ if(one('#cut')){
  let choice=1
  function compare(){
   const i=Number(one('#cut').value)
-  all('.compare').forEach(p=>p.hidden=p.id!=='p'+i+'-'+one('#metric').value+'-'+choice)
+  all('.compare').forEach(p=>p.hidden=p.id!=='p'+i+'-'+choice)
   all('[data-choice]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.choice)===choice))
   all('.raw span').forEach((s,j)=>s.hidden=j>i+3)
  }
  all('[data-choice]').forEach(b=>b.onclick=()=>{choice=Number(b.dataset.choice);compare()})
- one('#cut').onchange=one('#metric').onchange=compare
+ one('#cut').onchange=compare
  compare()
 }
 if(one('#cut')&&/^#run\d+$/.test(location.hash))location.replace('replay.html'+location.hash)
+
+function openTarget(){const el=document.getElementById(location.hash.slice(1));if(el?.matches('details.fold')){el.open=true;el.scrollIntoView()}}
+openTarget();window.addEventListener('hashchange',openTarget)
